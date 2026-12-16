@@ -1,0 +1,352 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wanderly | Explore the World</title>
+
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+    <!-- NAVIGATION -->
+    <nav class="navbar">
+
+        <a class="brand" href="/dashboard">
+            <span class="brand-mark">✈</span>
+            Wanderly
+        </a>
+
+        <div class="nav-links">
+            <a href="/dashboard">Home</a>
+            <a href="#destinations">Destinations</a>
+            <a href="#about">About</a>
+            <a href="#contact">Contact</a>
+        </div>
+
+        <div class="nav-actions">
+            <span style="font-size:12px;color:#514b69">
+                Hi, {{ user.name.split(' ')[0] }}
+            </span>
+
+            <a class="nav-btn primary" href="/logout">
+                Logout
+            </a>
+        </div>
+
+    </nav>
+
+
+    <!-- HERO SECTION -->
+    <section class="hero">
+
+        <div class="hero-content">
+
+            <div class="eyebrow">
+                Explore the World ✈
+            </div>
+
+            <h1>
+                Plan Your Next Trip
+                <br>
+                with <span>Wanderly</span>
+            </h1>
+
+            <p class="hero-copy">
+                Discover amazing places, book easily,
+                <br>
+                and create unforgettable memories.
+            </p>
+
+        </div>
+
+    </section>
+
+
+    <!-- SEARCH SECTION -->
+    <form class="search-panel" onsubmit="searchDestination(event)">
+
+        <div class="search-field">
+            <span class="field-icon">📍</span>
+
+            <div style="flex:1;min-width:0">
+                <label for="where">Where to?</label>
+
+                <input
+                    id="where"
+                    type="text"
+                    placeholder="Search destinations..."
+                >
+            </div>
+        </div>
+
+
+        <div class="search-field">
+            <span class="field-icon">📅</span>
+
+            <div style="flex:1;min-width:0">
+                <label for="date">Check In - Check Out</label>
+
+                <input
+                    id="date"
+                    type="text"
+                    onfocus="this.type='date'"
+                    placeholder="Select dates"
+                >
+            </div>
+        </div>
+
+
+        <div class="search-field">
+            <span class="field-icon">👥</span>
+
+            <div style="flex:1;min-width:0">
+                <label for="guests">Guests</label>
+
+                <select id="guests">
+                    <option>1 Guest</option>
+                    <option>2 Guests</option>
+                    <option>3 Guests</option>
+                    <option>4+ Guests</option>
+                </select>
+            </div>
+        </div>
+
+
+        <button class="search-button" type="submit">
+            🔍 Search
+        </button>
+
+    </form>
+
+
+    <!-- POPULAR DESTINATIONS -->
+    <main>
+
+        <section class="section" id="destinations">
+
+            <div class="section-head">
+
+                <div>
+                    <h2 class="section-title">
+                        Popular Destinations
+                    </h2>
+
+                    <p class="section-sub">
+                        Explore top destinations around the world
+                    </p>
+                </div>
+
+                <a class="view-all" href="#destinations">
+                    View All →
+                </a>
+
+            </div>
+
+
+            <div class="destination-grid" id="destinationGrid">
+
+
+                <!-- PARIS -->
+                <article class="destination-card">
+
+                    <div class="destination-image paris">
+
+                        <span class="place-tag">
+                            📍 Paris, France
+                        </span>
+
+                        <span class="rating">
+                            ★ 4.8
+                        </span>
+
+                    </div>
+
+                    <div class="destination-info">
+
+                        <h3>Paris</h3>
+
+                        <p>The city of love and lights</p>
+
+                        <div class="card-bottom">
+                            <span>Beautiful city escapes</span>
+                            <span class="price">From $499</span>
+                        </div>
+
+                    </div>
+
+                </article>
+
+
+                <!-- SANTORINI -->
+                <article class="destination-card">
+
+                    <div class="destination-image santorini">
+
+                        <span class="place-tag">
+                            📍 Santorini, Greece
+                        </span>
+
+                        <span class="rating">
+                            ★ 4.7
+                        </span>
+
+                    </div>
+
+                    <div class="destination-info">
+
+                        <h3>Santorini</h3>
+
+                        <p>A dream in the Aegean</p>
+
+                        <div class="card-bottom">
+                            <span>Island and sea views</span>
+                            <span class="price">From $599</span>
+                        </div>
+
+                    </div>
+
+                </article>
+
+
+                <!-- MALDIVES -->
+                <article class="destination-card">
+
+                    <div class="destination-image maldives">
+
+                        <span class="place-tag">
+                            📍 Maldives
+                        </span>
+
+                        <span class="rating">
+                            ★ 4.9
+                        </span>
+
+                    </div>
+
+                    <div class="destination-info">
+
+                        <h3>Maldives</h3>
+
+                        <p>Paradise on Earth</p>
+
+                        <div class="card-bottom">
+                            <span>Relax by the ocean</span>
+                            <span class="price">From $699</span>
+                        </div>
+
+                    </div>
+
+                </article>
+
+
+                <!-- DUBAI -->
+                <article class="destination-card">
+
+                    <div class="destination-image dubai">
+
+                        <span class="place-tag">
+                            📍 Dubai, UAE
+                        </span>
+
+                        <span class="rating">
+                            ★ 4.6
+                        </span>
+
+                    </div>
+
+                    <div class="destination-info">
+
+                        <h3>Dubai</h3>
+
+                        <p>Where luxury meets adventure</p>
+
+                        <div class="card-bottom">
+                            <span>Discover the city</span>
+                            <span class="price">From $599</span>
+                        </div>
+
+                    </div>
+
+                </article>
+
+
+            </div>
+
+        </section>
+
+
+        <!-- ABOUT SECTION -->
+        <section class="section" id="about">
+
+            <h2 class="section-title">
+                Your journey starts here.
+            </h2>
+
+            <p class="section-sub">
+                Welcome to Wanderly, {{ user.name }}.
+                Find a destination and start planning your next adventure.
+            </p>
+
+        </section>
+
+    </main>
+
+
+    <!-- FOOTER -->
+    <footer class="footer" id="contact">
+
+        © 2026 Wanderly · Explore more. Worry less.
+
+    </footer>
+
+
+    <!-- SEARCH FUNCTION -->
+    <script>
+
+        function searchDestination(event) {
+
+            event.preventDefault();
+
+            const query = document
+                .getElementById("where")
+                .value
+                .trim()
+                .toLowerCase();
+
+            const cards = document.querySelectorAll(
+                ".destination-card"
+            );
+
+            let found = false;
+
+            cards.forEach(card => {
+
+                const matches = !query ||
+                    card.innerText.toLowerCase().includes(query);
+
+                card.style.display = matches ? "" : "none";
+
+                if (matches) {
+                    found = true;
+                }
+
+            });
+
+            document.getElementById("destinations")
+                .scrollIntoView({ behavior: "smooth" });
+
+            if (!found) {
+                alert(
+                    "No matching destination found. Try Paris, Santorini, Maldives or Dubai."
+                );
+            }
+
+        }
+
+    </script>
+
+</body>
+</html>
