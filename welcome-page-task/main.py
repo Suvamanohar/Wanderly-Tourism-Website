@@ -1,8 +1,12 @@
 
+import os
+from pathlib import Path
+
 from fastapi import FastAPI, Request, Form, Depends
 from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+
 from starlette.middleware.sessions import SessionMiddleware
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
@@ -12,38 +16,92 @@ from models import User
 from auth import hash_password, verify_password
 
 
-# Create FastAPI application
-app = FastAPI(title="Welcome Page Application")
+# --------------------------------------------------
+# PROJECT CONFIGURATION
+# --------------------------------------------------
 
+BASE_DIR = Path(__file__).resolve().parent
 
-# Session configuration
+app = FastAPI(title="Wanderly Tourism Website")
+
+# Use a secure environment variable in production.
+SECRET_KEY = os.getenv(
+    "SECRET_KEY",
+    "wanderly-development-secret-change-before-deployment"
+)
+
+IS_PRODUCTION = os.getenv("RENDER") is not None
+
 app.add_middleware(
     SessionMiddleware,
-    secret_key="welcome-page-development-secret-change-before-deployment",
+    secret_key=SECRET_KEY,
     same_site="lax",
-    https_only=False
+    https_only=IS_PRODUCTION
 )
 
 
-# Create database tables
+# --------------------------------------------------
+# DATABASE CONFIGURATION
+# --------------------------------------------------
+
 Base.metadata.create_all(bind=engine)
 
 
-# Connect frontend folders
-app.mount("/static", StaticFiles(directory="static"), name="static")
+# --------------------------------------------------
+# FRONTEND CONFIGURATION
+# --------------------------------------------------
 
-templates = Jinja2Templates(directory="templates")
+app.mount(
+    "/static",
+    StaticFiles(directory=str(BASE_DIR / "static")),
+    name="static"
+)
+
+templates = Jinja2Templates(
+    directory=str(BASE_DIR / "templates")
+)
 
 
-# Home route
+# --------------------------------------------------
+# PUBLIC WANDERLY HOME PAGE
+# --------------------------------------------------
+
 @app.get("/")
-def home():
-    return RedirectResponse("/signin", status_code=303)
+def home(
+    request: Request,
+    db: Session = Depends(get_db)
+):
+    # Show the logged-in user's information if available.
+    user = None
+    user_id = request.session.get("user_id")
+
+    if user_id:
+        user = db.query(User).filter(
+            User.id == user_id
+        ).first()
+
+        if not user:
+            request.session.clear()
+
+    # IMPORTANT: Display the tourism homepage.
+    # Do not redirect visitors to signin.
+    return templates.TemplateResponse(
+        request=request,
+        name="dashboard.html",
+        context={
+            "request": request,
+            "user": user
+        }
+    )
 
 
+# --------------------------------------------------
 # SIGN UP PAGE
+# --------------------------------------------------
+
 @app.get("/signup")
 def signup_page(request: Request):
+
     return templates.TemplateResponse(
         request=request,
         name="signup.html",
@@ -54,7 +112,10 @@ def signup_page(request: Request):
     )
 
 
+# --------------------------------------------------
 # SIGN UP FUNCTION
+# --------------------------------------------------
+
 @app.post("/signup")
 def signup(
     request: Request,
@@ -63,10 +124,12 @@ def signup(
     password: str = Form(...),
     db: Session = Depends(get_db)
 ):
+
     name = name.strip()
     email = email.strip().lower()
 
     if not name or len(name) > 100:
+
         return templates.TemplateResponse(
             request=request,
             name="signup.html",
@@ -78,6 +141,7 @@ def signup(
         )
 
     if len(email) > 150 or "@" not in email:
+
         return templates.TemplateResponse(
             request=request,
             name="signup.html",
@@ -89,6 +153,7 @@ def signup(
         )
 
     if len(password) < 8:
+
         return templates.TemplateResponse(
             request=request,
             name="signup.html",
@@ -129,12 +194,16 @@ def signup(
     )
 
 
+# --------------------------------------------------
 # SIGN IN PAGE
+# --------------------------------------------------
+
 @app.get("/signin")
 def signin_page(
     request: Request,
     registered: int = 0
 ):
+
     return templates.TemplateResponse(
         request=request,
         name="signin.html",
@@ -146,7 +215,10 @@ def signin_page(
     )
 
 
+# --------------------------------------------------
 # SIGN IN FUNCTION
+# --------------------------------------------------
+
 @app.post("/signin")
 def signin(
     request: Request,
@@ -154,13 +226,17 @@ def signin(
     password: str = Form(...),
     db: Session = Depends(get_db)
 ):
+
     email = email.strip().lower()
 
     user = db.query(User).filter(
         User.email == email
     ).first()
 
-    if not user or not verify_password(password, user.password):
+    if not user or not verify_password(
+        password,
+        user.password
+    ):
 
         return templates.TemplateResponse(
             request=request,
@@ -173,8 +249,10 @@ def signin(
             status_code=401
         )
 
-    # Clear old session and save logged-in user
+    # Clear previous session.
     request.session.clear()
+
+    # Save authenticated user.
     request.session["user_id"] = user.id
 
     return RedirectResponse(
@@ -183,16 +261,20 @@ def signin(
     )
 
 
-# DASHBOARD PAGE
+# --------------------------------------------------
+# PROTECTED USER DASHBOARD
+# --------------------------------------------------
+
 @app.get("/dashboard")
 def dashboard(
     request: Request,
     db: Session = Depends(get_db)
 ):
+
     user_id = request.session.get("user_id")
 
-    # Check whether user is logged in
     if not user_id:
+
         return RedirectResponse(
             url="/signin",
             status_code=303
@@ -203,6 +285,7 @@ def dashboard(
     ).first()
 
     if not user:
+
         request.session.clear()
 
         return RedirectResponse(
@@ -220,13 +303,29 @@ def dashboard(
     )
 
 
-# LOGOUT FUNCTION
+# --------------------------------------------------
+# LOGOUT
+# --------------------------------------------------
+
 @app.get("/logout")
 def logout(request: Request):
 
     request.session.clear()
 
     return RedirectResponse(
-        url="/signin",
+        url="/",
         status_code=303
     )
+
+
+# --------------------------------------------------
+# HEALTH CHECK
+# --------------------------------------------------
+
+@app.get("/health")
+def health():
+
+    return {
+        "status": "success",
+        "application": "Wanderly Tourism Website"
+    }

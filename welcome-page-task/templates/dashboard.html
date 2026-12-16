@@ -1,17 +1,20 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Wanderly | Explore the World</title>
 
-    <link rel="stylesheet" href="/static/style.css">
+    <!-- CSS CONNECTION -->
+    <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}">
 </head>
 
 <body>
 
-    <!-- NAVIGATION -->
+    <!-- NAVIGATION BAR -->
     <nav class="navbar">
 
         <a class="brand" href="/dashboard">
@@ -27,7 +30,7 @@
         </div>
 
         <div class="nav-actions">
-            <span style="font-size:12px;color:#514b69">
+            <span class="welcome-user">
                 Hi, {{ user.name.split(' ')[0] }}
             </span>
 
@@ -56,9 +59,12 @@
 
             <p class="hero-copy">
                 Discover amazing places, book easily,
-                <br>
                 and create unforgettable memories.
             </p>
+
+            <a href="#destinations" class="nav-btn primary">
+                Explore Destinations →
+            </a>
 
         </div>
 
@@ -66,65 +72,68 @@
 
 
     <!-- SEARCH SECTION -->
-    <form class="search-panel" onsubmit="searchDestination(event)">
+    <section class="search-section">
 
-        <div class="search-field">
-            <span class="field-icon">📍</span>
+        <form class="search-panel" id="searchForm">
 
-            <div style="flex:1;min-width:0">
-                <label for="where">Where to?</label>
+            <div class="search-field">
+                <span class="field-icon">📍</span>
 
-                <input
-                    id="where"
-                    type="text"
-                    placeholder="Search destinations..."
-                >
+                <div class="field-content">
+                    <label for="where">Where to?</label>
+
+                    <input
+                        id="where"
+                        type="text"
+                        placeholder="Search destinations..."
+                    >
+                </div>
             </div>
-        </div>
 
 
-        <div class="search-field">
-            <span class="field-icon">📅</span>
+            <div class="search-field">
+                <span class="field-icon">📅</span>
 
-            <div style="flex:1;min-width:0">
-                <label for="date">Check In - Check Out</label>
+                <div class="field-content">
+                    <label for="date">Check In</label>
 
-                <input
-                    id="date"
-                    type="text"
-                    onfocus="this.type='date'"
-                    placeholder="Select dates"
-                >
+                    <input
+                        id="date"
+                        type="date"
+                    >
+                </div>
             </div>
-        </div>
 
 
-        <div class="search-field">
-            <span class="field-icon">👥</span>
+            <div class="search-field">
+                <span class="field-icon">👥</span>
 
-            <div style="flex:1;min-width:0">
-                <label for="guests">Guests</label>
+                <div class="field-content">
+                    <label for="guests">Guests</label>
 
-                <select id="guests">
-                    <option>1 Guest</option>
-                    <option>2 Guests</option>
-                    <option>3 Guests</option>
-                    <option>4+ Guests</option>
-                </select>
+                    <select id="guests">
+                        <option value="1">1 Guest</option>
+                        <option value="2">2 Guests</option>
+                        <option value="3">3 Guests</option>
+                        <option value="4">4+ Guests</option>
+                    </select>
+                </div>
             </div>
-        </div>
 
 
-        <button class="search-button" type="submit">
-            🔍 Search
-        </button>
+            <button class="search-button" type="submit">
+                🔍 Search
+            </button>
 
-    </form>
+        </form>
+
+    </section>
 
 
-    <!-- POPULAR DESTINATIONS -->
+    <!-- MAIN CONTENT -->
     <main>
 
+        <!-- DESTINATIONS -->
         <section class="section" id="destinations">
 
             <div class="section-head">
@@ -146,6 +155,7 @@
             </div>
 
 
+            <!-- DESTINATION CARDS -->
             <div class="destination-grid" id="destinationGrid">
 
 
@@ -158,9 +168,7 @@
                             📍 Paris, France
                         </span>
 
-                        <span class="rating">
-                            ★ 4.8
-                        </span>
+                        <span class="rating">★ 4.8</span>
 
                     </div>
 
@@ -189,9 +197,7 @@
                             📍 Santorini, Greece
                         </span>
 
-                        <span class="rating">
-                            ★ 4.7
-                        </span>
+                        <span class="rating">★ 4.7</span>
 
                     </div>
 
@@ -220,9 +226,7 @@
                             📍 Maldives
                         </span>
 
-                        <span class="rating">
-                            ★ 4.9
-                        </span>
+                        <span class="rating">★ 4.9</span>
 
                     </div>
 
@@ -251,9 +255,7 @@
                             📍 Dubai, UAE
                         </span>
 
-                        <span class="rating">
-                            ★ 4.6
-                        </span>
+                        <span class="rating">★ 4.6</span>
 
                     </div>
 
@@ -274,6 +276,11 @@
 
 
             </div>
+
+            <p id="noResults" class="section-sub" hidden>
+                No destinations found. Try Paris, Santorini,
+                Maldives or Dubai.
+            </p>
 
         </section>
 
@@ -298,53 +305,53 @@
     <!-- FOOTER -->
     <footer class="footer" id="contact">
 
-        © 2026 Wanderly · Explore more. Worry less.
+        <p>© 2026 Wanderly · Explore more. Worry less.</p>
 
     </footer>
 
 
-    <!-- SEARCH FUNCTION -->
+    <!-- JAVASCRIPT -->
     <script>
 
-        function searchDestination(event) {
+        document.getElementById("searchForm")
+            .addEventListener("submit", function(event) {
 
-            event.preventDefault();
+                event.preventDefault();
 
-            const query = document
-                .getElementById("where")
-                .value
-                .trim()
-                .toLowerCase();
+                const query = document
+                    .getElementById("where")
+                    .value
+                    .trim()
+                    .toLowerCase();
 
-            const cards = document.querySelectorAll(
-                ".destination-card"
-            );
+                const cards = document.querySelectorAll(
+                    ".destination-card"
+                );
 
-            let found = false;
+                let found = false;
 
-            cards.forEach(card => {
+                cards.forEach(function(card) {
 
-                const matches = !query ||
-                    card.innerText.toLowerCase().includes(query);
+                    const matches = card.innerText
+                        .toLowerCase()
+                        .includes(query);
 
-                card.style.display = matches ? "" : "none";
+                    card.style.display = matches ? "" : "none";
 
-                if (matches) {
-                    found = true;
-                }
+                    if (matches) {
+                        found = true;
+                    }
+
+                });
+
+                document.getElementById("noResults").hidden = found;
+
+                document.getElementById("destinations")
+                    .scrollIntoView({
+                        behavior: "smooth"
+                    });
 
             });
-
-            document.getElementById("destinations")
-                .scrollIntoView({ behavior: "smooth" });
-
-            if (!found) {
-                alert(
-                    "No matching destination found. Try Paris, Santorini, Maldives or Dubai."
-                );
-            }
-
-        }
 
     </script>
 
